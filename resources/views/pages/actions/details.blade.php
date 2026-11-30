@@ -1102,80 +1102,148 @@
 @endsection
 @section('scripts')
 <script>
-document.addEventListener("DOMContentLoaded", function() {
-    
-  document.querySelectorAll('.form-end-match').forEach(function(form) {
+  document.addEventListener("DOMContentLoaded", function() {
       
-      form.addEventListener('submit', function() {
-          const submitBtn = this.querySelector('.btn-end-match');
-          const cancelBtn = this.closest('.modal-footer').querySelector('.btn-cancel');
+    document.querySelectorAll('.form-end-match').forEach(function(form) {
+        
+        form.addEventListener('submit', function() {
+            const submitBtn = this.querySelector('.btn-end-match');
+            const cancelBtn = this.closest('.modal-footer').querySelector('.btn-cancel');
 
-          if (submitBtn) {
-              submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Processando...';
-              submitBtn.disabled = true;
+            if (submitBtn) {
+                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Processando...';
+                submitBtn.disabled = true;
+            }
+            
+            if (cancelBtn) {
+                cancelBtn.disabled = true;
+            }
+            
+        });
+    });
+
+      let hash = window.location.hash;
+      if (hash) {
+          let tabTarget = document.querySelector('button[data-bs-target="' + hash + '"]');
+          if (tabTarget) {
+              new bootstrap.Tab(tabTarget).show();
+              window.scrollTo(0, 0);
           }
-          
-          if (cancelBtn) {
-              cancelBtn.disabled = true;
-          }
-          
+      }
+
+      const tabs = document.querySelectorAll('button[data-bs-toggle="tab"]');
+      tabs.forEach(tab => {
+          tab.addEventListener('shown.bs.tab', event => {
+              window.history.replaceState(null, null, event.target.dataset.bsTarget);
+          });
       });
+      
+      const isEquipe = @json($isEquipe);
+
+      if (!isEquipe) {
+          document.querySelectorAll('.nav-link').forEach(link => {
+              const text = link.textContent.trim();
+
+              if (text.includes('Minhas ações')) {
+                  link.classList.remove('active');
+                  if (link.parentElement) link.parentElement.classList.remove('active');
+              }
+
+              if (text.includes('Módulos')) {
+                  link.classList.add('active');
+                  if (link.parentElement) link.parentElement.classList.add('active');
+              }
+          });
+      }
   });
 
-    let hash = window.location.hash;
-    if (hash) {
-        let tabTarget = document.querySelector('button[data-bs-target="' + hash + '"]');
-        if (tabTarget) {
-            new bootstrap.Tab(tabTarget).show();
-            window.scrollTo(0, 0);
-        }
-    }
+  const inputGaleria = document.getElementById('imagens-galeria');
+  const container = document.getElementById('galeria-alt-container');
 
-    const tabs = document.querySelectorAll('button[data-bs-toggle="tab"]');
-    tabs.forEach(tab => {
-        tab.addEventListener('shown.bs.tab', event => {
-            window.history.replaceState(null, null, event.target.dataset.bsTarget);
-        });
-    });
+  const MAX_SIZE_MB = 2;
+  const tiposPermitidos = ['image/png', 'image/jpeg', 'image/webp'];
+
+  if (inputGaleria) {
+      inputGaleria.addEventListener('change', function(event) {
+          container.innerHTML = '';
+
+          const arquivos = Array.from(event.target.files);
+
+          if (arquivos.length === 0) return;
+
+          for (const file of arquivos) {
+              if (!tiposPermitidos.includes(file.type)) {
+                  inputGaleria.value = '';
+                  container.innerHTML = '';
+
+                  alert(`O arquivo "${file.name}" não é válido. Use PNG, JPG ou WEBP.`);
+                  return;
+              }
+
+              const sizeMB = file.size / (1024 * 1024);
+
+              if (sizeMB > MAX_SIZE_MB) {
+                  inputGaleria.value = '';
+                  container.innerHTML = '';
+
+                  alert(`O arquivo "${file.name}" ultrapassa 2MB.`);
+                  return;
+              }
+          }
+
+          arquivos.forEach((file) => {
+              container.innerHTML += `
+                  <div class="mb-2 p-2 border rounded bg-light">
+                      <label class="form-label fw-bold text-dark mb-1">
+                          Texto Alternativo para "${file.name}"
+                      </label>
+                      <input
+                          type="text"
+                          name="textos_alternativos[]"
+                          class="form-control"
+                          placeholder="Descreva esta imagem para deficientes visuais"
+                          required
+                      >
+                  </div>
+              `;
+          });
+      });
+  }
     
-    const isEquipe = @json($isEquipe);
-
-    if (!isEquipe) {
-        document.querySelectorAll('.nav-link').forEach(link => {
-            const text = link.textContent.trim();
-
-            if (text.includes('Minhas ações')) {
-                link.classList.remove('active');
-                if (link.parentElement) link.parentElement.classList.remove('active');
-            }
-
-            if (text.includes('Módulos')) {
-                link.classList.add('active');
-                if (link.parentElement) link.parentElement.classList.add('active');
-            }
-        });
-    }
-});
-
-  document.getElementById('imagens-galeria').addEventListener('change', function(e) {
-    const container = document.getElementById('galeria-alt-container');
-    container.innerHTML = '';
-
-    Array.from(e.target.files).forEach((file, index) => {
-        container.innerHTML += `
-            <div class="mb-2 p-2 border rounded bg-light">
-                <label class="form-label fw-bold text-dark mb-1">Texto Alternativo para "${file.name}"</label>
-                <input type="text" name="textos_alternativos[]" class="form-control" placeholder="Descreva esta imagem para deficientes visuais">
-            </div>
-        `;
-    });
-
-    document.getElementById('filtro-instituicoes-parceria')?.addEventListener('input', function (e) {
+  document.getElementById('filtro-instituicoes-parceria')?.addEventListener('input', function (e) {
     const termo = e.target.value.toLowerCase();
     document.querySelectorAll('.instituicao-parceria-card').forEach(card => {
         card.style.display = card.textContent.toLowerCase().includes(termo) ? '' : 'none';
     });
-});
+  });
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const pdfInput = document.getElementById('imagem-destaque');
+    const MAX_SIZE_MB = 2;
+
+    pdfInput.addEventListener('change', function(event) {
+        handleFile(event.target.files[0]);
+    });
+
+    function handleFile(file) {
+        if (!file) return;
+
+        const tiposPermitidos = ['image/png', 'image/jpeg', 'image/webp'];
+
+        if (!tiposPermitidos.includes(file.type)) {
+            pdfInput.value = '';
+            window.alert('Por favor, selecione uma imagem válida (PNG, JPG ou WEBP).')
+            return;
+        }
+
+        const sizeMB = file.size / (1024 * 1024);
+        if (sizeMB > MAX_SIZE_MB) {
+            pdfInput.value = '';
+            window.alert('O arquivo ultrapassa 2MB.')
+            return;
+        }
+    }
 });
 </script>
 @endsection

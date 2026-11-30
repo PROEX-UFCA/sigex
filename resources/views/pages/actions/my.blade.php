@@ -73,7 +73,7 @@
 <x-modal.offcanvas id="modal-relatorios-{{$item->action->id}}" class="offcanvas-end"
   title="Relatórios para a ação: {{$item->action->titulo}}">
   <x-slot:content>
-    <div class="list-group shadow-sm">
+    <div class="list-group">
       @foreach ($item->action->submissoes as $submissao)
       @if ($submissao->id_usuario == auth()->user()->uuid)
       <a href="{{ route('actions.report', $submissao->id) }}" class="list-group-item list-group-item-action p-3">
@@ -105,7 +105,7 @@
             </span>
           </div>
 
-          <div class="mt-3">
+          <div class="">
             <div class="row g-2 align-items-center mb-2">
               <div class="col-12 mb-0 pb-0" style="font-size: 0.75rem;">Progresso de Preenchimento</div>
               <div class="col-auto fw-bold">{{$submissao->progress}}%</div>
@@ -119,21 +119,21 @@
             </div>
 
             @if(!is_null($submissao->finalizada_em))
-            <div class="row g-2 align-items-center">
-              <div class="col-12 mb-0 pb-0" style="font-size: 0.75rem;">Progresso da Avaliação</div>
-              <div class="col-auto fw-bold">{{$submissao->evaluation_progress}}%</div>
-              <div class="col">
-                <div class="progress progress-sm">
-                  <div class="progress-bar {{ $submissao->evaluation_progress == 100 ? 'bg-success' : 'bg-warning' }}"
-                    style="width: {{$submissao->evaluation_progress}}%" role="progressbar"
-                    aria-valuenow="{{$submissao->evaluation_progress}}" aria-valuemin="0" aria-valuemax="100">
+              <div class="row g-2 align-items-center">
+                <div class="col-12 mb-0 pb-0" style="font-size: 0.75rem;">Progresso da Avaliação</div>
+                <div class="col-auto fw-bold">{{$submissao->evaluation_progress}}%</div>
+                <div class="col">
+                  <div class="progress progress-sm">
+                    <div class="progress-bar {{ $submissao->evaluation_progress == 100 ? 'bg-success' : 'bg-warning' }}"
+                      style="width: {{$submissao->evaluation_progress}}%" role="progressbar"
+                      aria-valuenow="{{$submissao->evaluation_progress}}" aria-valuemin="0" aria-valuemax="100">
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
 
-            @if($submissao->evaluation_progress < 100 && $submissao->qtd_progress > 0) <div
-                class="mt-2 text-danger fw-bold d-flex align-items-center gap-1" style="font-size: 0.8rem;">
+              @if($submissao->evaluation_progress < 100 && $submissao->qtd_progress > 0)
+              <div class="mt-2 text-danger fw-bold d-flex align-items-center gap-1" style="font-size: 0.8rem;">
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor"
                   class="bi bi-exclamation-triangle-fill" viewBox="0 0 16 16">
                   <path
@@ -142,11 +142,15 @@
                 Requer correções! Clique para ajustar.
               </div>
               @endif
-              @endif
-
+            @endif
           </div>
         </div>
       </a>
+      @if (!is_null($submissao->finalizada_em))
+      <div class="d-flex justify-content-end">
+        <a href="{{route('actions.getPdfForOne', $submissao->id)}}" class="mt-1">Baixar cópia do relatório</a>
+      </div>
+      @endif
       @endif
       @endforeach
     </div>
@@ -156,5 +160,5 @@
 </div>
 @endsection
 @section('scripts')
-  @include('partials.download-pdf-finalizacao')
+@include('partials.download-pdf-finalizacao')
 @endsection
