@@ -172,47 +172,7 @@ class EloquentActionsRepository implements ActionsRepository
 
     public function update($request, $uuid){
         $acao = Acao::findOrFail($uuid);
-
-        $membro = Equipe_Acao::where([
-            'id_acao' => $acao->id, 
-            'categoria_membro' => 'COORDENADOR(A)'
-        ])->first();
-
-        if($membro){
-            $membro->id_usuario = $request->id_coordenador;
-            $membro->save();
-        }
-        else{
-            Equipe_Acao::create([
-                'id_acao' => $acao->id, 
-                'id_usuario' => $request->id_coordenador, 
-                'categoria_membro' => 'COORDENADOR(A)',
-                'id_projeto' => $request->id_projeto, 
-                'status' => 'ATIVO', 
-                'data_inicio' => now()
-            ]);
-        }
-
-        $acao->titulo = $request->titulo;
-        $acao->palavras_chave = $request->palavras_chave;
-        $acao->tipo_acao = $request->tipo;
-        $acao->modalidade_edital = $request->modalidade_edital;
-        $acao->centro_departamento_sigla = $request->centro_departamento_sigla;
-        $acao->data_inicio = $request->data_inicio;
-        $acao->data_fim = $request->data_fim;
-        $acao->data_atualizacao = now();
-        $acao->situacao = $request->situacao;
-        $acao->ano = $request->ano;
-        $acao->resumo = $request->resumo;
-        $acao->id_projeto = $request->id_projeto;
-        $acao->area_tematica = $request->area_tematica;
-        $acao->ods = implode('; ', $request->ods);
-        $acao->bolsas_solicitadas = $request->bolsas_solicitadas;
-        $acao->bolsas_concedidas = $request->bolsas_concedidas;
-        $acao->financiamento_interno = $request->financiamento_interno;
-        $acao->financiamento_externo = $request->financiamento_externo;
-        $acao->data_atualizacao = now();
-        $acao->contexto = $request->contexto;
+        
         $acao->is_ej = $request->is_ej;
 
         $acao->save();

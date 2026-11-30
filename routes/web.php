@@ -93,6 +93,8 @@ Route::middleware(['auth'])->group(function () {
         
     Route::group(['middleware' => ['auth', 'permission:ver_suas_ações']], function () {
         Route::get('acoes/minhas', [ActionController::class, 'my'])->name('actions.my');
+        
+        Route::get('acoes/baixar_relatorio_pdf/{uuid}', [ReportController::class, 'getPdfForOne'])->name('actions.getPdfForOne');
 
         Route::get('acoes/relatorio/{uuid}', [ReportController::class, 'report'])->name('actions.report');
 

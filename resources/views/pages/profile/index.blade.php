@@ -174,7 +174,7 @@
         </div>
         <div class="mb-2">
           <i class="icon me-2 text-secondary icon-2 ti ti-school"></i>
-          Curso: <strong>{{ $user->curso != null ? $user->curso : 'Não
+          Curso autodeclarado: <strong>{{ $user->curso != null ? $user->curso : 'Não
             informado' }}</strong>
         </div>
         <div class="mb-2">

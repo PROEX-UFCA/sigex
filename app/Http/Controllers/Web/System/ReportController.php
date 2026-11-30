@@ -1387,4 +1387,16 @@ class ReportController extends Controller
         // 3. TEXTO SIMPLES / VALOR PADRÃO
         return (string) $valor;
     }
+
+    public function getPdfForOne($uuid){
+        $submissao = Submissao::find($uuid);
+
+        if($submissao->id_usuario != Auth::user()->uuid){
+            return redirect()->back();
+        }
+        $title = 'Relatorio_' . date('Y-m-d_H-i');
+        $pdf = Pdf::loadView('pages.report.exports.pdf2', compact('title', 'submissao'));
+
+        return $pdf->setPaper('tabloid', 'landscape')->download("{$title}.pdf");
+    }
 }
