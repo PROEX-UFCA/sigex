@@ -46,11 +46,11 @@
               <button class="nav-link text-start" id="imagem-destaque-tab" data-bs-toggle="tab" data-bs-target="#imagem-destaque-pane" type="button" role="tab" aria-selected="false">
                 <i class="ti ti-photo me-2"></i>Capa
               </button>
-              <button class="nav-link text-start" id="galeria-tab" data-bs-toggle="tab" data-bs-target="#galeria-pane" type="button" role="tab" aria-selected="false">
+              <button class="nav-link text-start" id="galeria-tab" data-bs-toggle="tab" data-bs-target="#galeria-pane" type="button" role="tab" aFria-selected="false">
                 <i class="ti ti-library-photo me-2"></i>Galeria
               </button>
               <button class="nav-link text-start" id="membros-tab" data-bs-toggle="tab" data-bs-target="#membros-pane" type="button" role="tab" aria-selected="false">
-                <i class="ti ti-users me-2"></i>Membros
+                <i class="ti ti-users me-2"></i>Equipe
               </button>
               <button class="nav-link text-start" id="cronograma-externo-tab" data-bs-toggle="tab" data-bs-target="#cronograma-externo-pane" type="button" role="tab" aria-selected="false">
                 <i class="ti ti-calendar me-2"></i>Cronograma
@@ -216,30 +216,64 @@
                   <div class="d-flex align-items-center flex-wrap justify-content-between mb-2">
                     <h3 class="m-0">Capa Ilustrativa da Ação</h3>
                     @if($canEditImages)
-                    <button class="btn" data-bs-toggle="offcanvas" data-bs-target="#modal-add-imagem-destaque"
-                      aria-controls="offcanvasExample">
-                      Inserir
-                    </button>
-                    <x-modal.offcanvas route="{{ route('actions.addBanner', $action->id) }}" id="modal-add-imagem-destaque"
-                    class="offcanvas-end" title="Adicionar imagem">
-                      <x-slot:content>
-                        <div class="text-start">
-                          <label for="imagem-destaque" class="form-label fw-bold">Anexe uma imagem que será a capa do seu projeto no portal.</label>
-                          <div class="input-group">
-                            <input type="file" class="form-control" id="imagem-destaque" name="imagem-destaque" accept=".jpg,.png,.jpeg,.webp">
+                    <div>
+                      <button class="btn" data-bs-toggle="offcanvas" data-bs-target="#modal-add-imagem-destaque"
+                        aria-controls="offcanvasExample">
+                        Inserir
+                      </button>
+                      <x-modal.offcanvas route="{{ route('actions.addBanner', $action->id) }}" id="modal-add-imagem-destaque"
+                      class="offcanvas-end" title="Adicionar imagem">
+                        <x-slot:content>
+                          <div class="text-start">
+                            <label for="imagem-destaque" class="form-label fw-bold">Anexe uma imagem que será a capa do seu projeto no portal.</label>
+                            <div class="input-group">
+                              <input type="file" class="form-control" id="imagem-destaque" name="imagem-destaque" accept=".jpg,.png,.jpeg,.webp">
+                            </div>
+                            <div>
+                              <p class="text-muted mt-3 border-start border-3 border-info ps-3">
+                                O texto alternativo é essencial para que usuários com deficiencias visuais possam também entender o que a imagem diz sobre seu projeto. Inserir essa descrição garante que leitores de tela possam indicar à pessoa o que está sendo representado.
+                              </p>
+                              <label for="alt_capa" class="form-label fw-bold mt-3">Texto Alternativo (Recurso de Acessibilidade)</label>
+                              <input type="text" class="form-control" id="alt_capa" name="alt_capa" placeholder="Ex: Fotografia de estudantes em sala de aula...">
+                            </div>
+                            <small class="text-muted mt-1 d-block italic">Formatos aceitos: JPG, PNG ou WEBP.</small>
+                            <small class="text-muted mt-1 d-block italic">Tamanho máximo: 2MB</small>
                           </div>
-                          <div>
-                            <p class="text-muted mt-3 border-start border-3 border-info ps-3">
-                              O texto alternativo é essencial para que usuários com deficiencias visuais possam também entender o que a imagem diz sobre seu projeto. Inserir essa descrição garante que leitores de tela possam indicar à pessoa o que está sendo representado.
-                            </p>
-                            <label for="alt_capa" class="form-label fw-bold mt-3">Texto Alternativo (Recurso de Acessibilidade)</label>
-                            <input type="text" class="form-control" id="alt_capa" name="alt_capa" placeholder="Ex: Fotografia de estudantes em sala de aula...">
+                        </x-slot:content>
+                      </x-modal.offcanvas>
+  
+                      @if($action->img)
+                      <span data-bs-toggle="tooltip" data-bs-placement="top" data-bs-trigger="hover" title="Remover capa">
+                        <button type="button" class="btn btn-sm btn-danger py-2 px-2" data-bs-toggle="modal" data-bs-target="#modal-delete-capa">
+                          <i class="ti ti-trash"></i>
+                        </button>
+                      </span>
+  
+                      <div class="modal fade" id="modal-delete-capa" tabindex="-1" aria-labelledby="modalLabelDeleteCapa" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                          <div class="modal-content">
+                            <div class="modal-header bg-danger text-white">
+                              <h5 class="modal-title" id="modalLabelDeleteCapa">Confirmar Exclusão</h5>
+                              <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body text-start text-wrap">
+                              Tem certeza que deseja remover a capa ilustrativa desta ação?<br><br>
+                              <span class="text-muted small">Esta ação removerá a imagem atual e o projeto voltará a exibir a imagem padrão no portal.</span>
+                            </div>
+                            <div class="modal-footer">
+                              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                              <form action="{{ route('actions.deleteBanner', $action->id) }}" method="POST" class="m-0 p-0">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-danger">Sim, remover capa</button>
+                              </form>
+                            </div>
                           </div>
-                          <small class="text-muted mt-1 d-block italic">Formatos aceitos: JPG, PNG ou WEBP.</small>
-                          <small class="text-muted mt-1 d-block italic">Tamanho máximo: 2MB</small>
                         </div>
-                      </x-slot:content>
-                    </x-modal.offcanvas>
+                      </div>
+                      @endif
+                    </div>
+
                     <div>
                       <p class="text-muted mt-3 border-start border-3 border-info ps-3">
                         A imagem escolhida será a capa da ação no portal SIGEX. Certifique-se de inserir uma imagem com o formato "paisagem" para uma melhor visualização.
@@ -250,8 +284,8 @@
                   @if ($action->img)
                   <p><img src="{{ asset('storage/' . $action->img) }}" alt="{{ $action->alt_capa }}" style="max-height: 300px; object-fit: cover;"></p>
 
-                  <div class="d-flex align-items-center gap-3 mt-3">
-                    <p class="mb-0"><strong>Texto alternativo: </strong>{{ $action->alt_capa ?? 'Sem texto alternativo' }}</p>
+                  <div class="d-flex align-items-center gap-2 mt-3">
+                    <p class="mb-0 me-2"><strong>Texto alternativo: </strong>{{ $action->alt_capa ?? 'Sem texto alternativo' }}</p>
                     
                     @if($canEditImages)
                       <button type="button" class="btn btn-sm btn-outline-primary py-1 px-2" data-bs-toggle="modal" data-bs-target="#modal-edit-capa-alt" title="Editar texto alternativo">
@@ -282,11 +316,11 @@
                       </div>
                     @endif
                   </div>
-                  @else
-                    <div class="alert alert-warning">
-                      Ainda não foi enviada uma capa.
-                    </div>
-                  @endif
+                @else
+                  <div class="alert alert-warning">
+                    Ainda não foi enviada uma capa.
+                  </div>
+                @endif
                 </div>
               </div>
             </div>
@@ -417,7 +451,7 @@
               <div class="card card-lg mb-3">
                 <div class="card-body p-5">
                   <div class="d-flex align-items-center flex-wrap justify-content-between mb-2">
-                    <h3 class="m-0">Membros da ação</h3>
+                    <h3 class="m-0">Equipe da ação</h3>
                   </div>
                   <div class="table-responsive p-0 mb-5">
                     <table class="table table-striped table-bordered align-middle mb-0 text-nowrap">
@@ -877,9 +911,117 @@
             <div class="tab-pane fade" id="parcerias-pane" role="tabpanel" tabindex="0">
               <div class="card card-lg mb-3">
                 <div class="card-body p-5">
-                  <div class="d-flex align-items-center flex-wrap justify-content-between mb-2">
+                  <div class="d-flex align-items-center flex-wrap justify-content-between mb-3 gap-2">
                     <h3 class="m-0">Parcerias da ação</h3>
-                  </div>
+
+                    <button type="button" class="btn btn-yellow fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#modal-buscar-parcerias">
+                        <i class="ti ti-search me-2"></i> Buscar parcerias?
+                    </button>
+                </div>
+
+                <div class="modal fade" id="modal-buscar-parcerias" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+                        <div class="modal-content">
+                            <div class="modal-header bg-light">
+                                <div>
+                                    <h5 class="modal-title fs-3 text-brown m-0">
+                                        <i class="ti ti-building-community me-2"></i> Instituições Externas Disponíveis
+                                    </h5>
+                                    <small class="text-muted">Área temática desta ação: <strong>{{ $action->area_tematica }}</strong></small>
+                                </div>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                            </div>
+
+                            <div class="modal-body p-4">
+                                <div class="mb-3">
+                                    <input type="text" id="filtro-instituicoes-parceria" class="form-control" placeholder="Filtrar por nome ou área de interesse...">
+                                </div>
+
+                                @forelse($instituicoesExternas as $inst)
+                                    @php
+                                        $cleanInstId = trim((string) $inst->id);
+                                        $matchExistente = $action->matches->first(function ($m) use ($cleanInstId) {
+                                            return trim((string) $m->id_instituicao) === $cleanInstId;
+                                        });
+                                        $temAfinidade = in_array($action->area_tematica, $inst->areas_interesse ?? []);
+                                    @endphp
+
+                                    <div class="card mb-3 shadow-sm instituicao-parceria-card {{ $temAfinidade ? 'border-start border-4 border-yellow' : '' }}">
+                                        <div class="card-body">
+                                            <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+                                                <div class="flex-grow-1">
+                                                    <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                                                        <h4 class="m-0 text-brown">{{ $inst->nome }}</h4>
+                                                        @if($temAfinidade)
+                                                            <span class="badge bg-yellow-lt text-dark">
+                                                                <i class="ti ti-star me-1"></i> Interesse na área da ação
+                                                            </span>
+                                                        @endif
+                                                    </div>
+
+                                                    <div class="text-muted small mb-2">
+                                                        <span class="me-3"><i class="ti ti-mail me-1"></i> {{ $inst->email }}</span>
+                                                        <span class="me-3"><i class="ti ti-phone me-1"></i> {{ $inst->telefone_contato }}</span>
+                                                        <span><i class="ti ti-map-pin me-1"></i> {{ $inst->logradouro }}, {{ $inst->numero }} - CEP: {{ $inst->cep }}</span>
+                                                    </div>
+
+                                                    <div>
+                                                        <strong class="small text-muted d-block mb-1">Áreas temáticas de interesse:</strong>
+                                                        @if(!empty($inst->areas_interesse))
+                                                            <div class="d-flex flex-wrap gap-1">
+                                                                @foreach($inst->areas_interesse as $interesse)
+                                                                    <span class="badge {{ $interesse === $action->area_tematica ? 'bg-yellow text-dark' : 'bg-secondary-lt' }}">
+                                                                        {{ $interesse }}
+                                                                    </span>
+                                                                @endforeach
+                                                            </div>
+                                                        @else
+                                                            <span class="text-muted fst-italic small">Nenhuma área de interesse informada.</span>
+                                                        @endif
+                                                    </div>
+                                                </div>
+
+                                                <div class="align-self-center">
+                                                    @if(!$matchExistente)
+                                                        <form action="{{ route('actions.match.propose', ['id_acao' => $action->id, 'id_instituicao' => $cleanInstId]) }}" method="POST" class="m-0">
+                                                            @csrf
+                                                            <button type="submit" class="btn btn-yellow fw-bold shadow-sm">
+                                                                <i class="ti ti-heart-handshake me-1"></i> Propor Parceria
+                                                            </button>
+                                                        </form>
+                                                    @elseif($matchExistente->concluida)
+                                                        <span class="badge bg-secondary p-2">Parceria Concluída</span>
+                                                    @elseif($matchExistente->mutual)
+                                                        <span class="badge bg-success p-2"><i class="ti ti-check me-1"></i> Parceria Ativa</span>
+                                                    @elseif($matchExistente->solicitante === 'instituicao')
+                                                        <form action="{{ route('actions.match.confirm', $matchExistente->id) }}" method="POST" class="m-0">
+                                                            @csrf
+                                                            <button type="submit" class="btn btn-success btn-sm fw-bold">
+                                                                <i class="ti ti-check me-1"></i> Aceitar Interesse da Instituição
+                                                            </button>
+                                                        </form>
+                                                    @else
+                                                        <button class="btn btn-secondary btn-sm opacity-75" disabled>
+                                                            <i class="ti ti-clock me-1"></i> Convite Enviado
+                                                        </button>
+                                                    @endif
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                @empty
+                                    <div class="alert alert-secondary mb-0">
+                                        Nenhuma instituição externa ativa cadastrada no momento.
+                                    </div>
+                                @endforelse
+                            </div>
+
+                            <div class="modal-footer bg-light">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
                   @if($action->matches->where('mutual', true)->count() > 0)
                     <div class="table-responsive p-0 mb-5">
                       <table class="table table-striped table-bordered align-middle mb-0 text-nowrap">
@@ -960,73 +1102,148 @@
 @endsection
 @section('scripts')
 <script>
-document.addEventListener("DOMContentLoaded", function() {
-    
-  document.querySelectorAll('.form-end-match').forEach(function(form) {
+  document.addEventListener("DOMContentLoaded", function() {
       
-      form.addEventListener('submit', function() {
-          const submitBtn = this.querySelector('.btn-end-match');
-          const cancelBtn = this.closest('.modal-footer').querySelector('.btn-cancel');
+    document.querySelectorAll('.form-end-match').forEach(function(form) {
+        
+        form.addEventListener('submit', function() {
+            const submitBtn = this.querySelector('.btn-end-match');
+            const cancelBtn = this.closest('.modal-footer').querySelector('.btn-cancel');
 
-          if (submitBtn) {
-              submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Processando...';
-              submitBtn.disabled = true;
+            if (submitBtn) {
+                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Processando...';
+                submitBtn.disabled = true;
+            }
+            
+            if (cancelBtn) {
+                cancelBtn.disabled = true;
+            }
+            
+        });
+    });
+
+      let hash = window.location.hash;
+      if (hash) {
+          let tabTarget = document.querySelector('button[data-bs-target="' + hash + '"]');
+          if (tabTarget) {
+              new bootstrap.Tab(tabTarget).show();
+              window.scrollTo(0, 0);
           }
-          
-          if (cancelBtn) {
-              cancelBtn.disabled = true;
-          }
-          
+      }
+
+      const tabs = document.querySelectorAll('button[data-bs-toggle="tab"]');
+      tabs.forEach(tab => {
+          tab.addEventListener('shown.bs.tab', event => {
+              window.history.replaceState(null, null, event.target.dataset.bsTarget);
+          });
       });
+      
+      const isEquipe = @json($isEquipe);
+
+      if (!isEquipe) {
+          document.querySelectorAll('.nav-link').forEach(link => {
+              const text = link.textContent.trim();
+
+              if (text.includes('Minhas ações')) {
+                  link.classList.remove('active');
+                  if (link.parentElement) link.parentElement.classList.remove('active');
+              }
+
+              if (text.includes('Módulos')) {
+                  link.classList.add('active');
+                  if (link.parentElement) link.parentElement.classList.add('active');
+              }
+          });
+      }
   });
 
-    let hash = window.location.hash;
-    if (hash) {
-        let tabTarget = document.querySelector('button[data-bs-target="' + hash + '"]');
-        if (tabTarget) {
-            new bootstrap.Tab(tabTarget).show();
-            window.scrollTo(0, 0);
+  const inputGaleria = document.getElementById('imagens-galeria');
+  const container = document.getElementById('galeria-alt-container');
+
+  const MAX_SIZE_MB = 2;
+  const tiposPermitidos = ['image/png', 'image/jpeg', 'image/webp'];
+
+  if (inputGaleria) {
+      inputGaleria.addEventListener('change', function(event) {
+          container.innerHTML = '';
+
+          const arquivos = Array.from(event.target.files);
+
+          if (arquivos.length === 0) return;
+
+          for (const file of arquivos) {
+              if (!tiposPermitidos.includes(file.type)) {
+                  inputGaleria.value = '';
+                  container.innerHTML = '';
+
+                  alert(`O arquivo "${file.name}" não é válido. Use PNG, JPG ou WEBP.`);
+                  return;
+              }
+
+              const sizeMB = file.size / (1024 * 1024);
+
+              if (sizeMB > MAX_SIZE_MB) {
+                  inputGaleria.value = '';
+                  container.innerHTML = '';
+
+                  alert(`O arquivo "${file.name}" ultrapassa 2MB.`);
+                  return;
+              }
+          }
+
+          arquivos.forEach((file) => {
+              container.innerHTML += `
+                  <div class="mb-2 p-2 border rounded bg-light">
+                      <label class="form-label fw-bold text-dark mb-1">
+                          Texto Alternativo para "${file.name}"
+                      </label>
+                      <input
+                          type="text"
+                          name="textos_alternativos[]"
+                          class="form-control"
+                          placeholder="Descreva esta imagem para deficientes visuais"
+                          required
+                      >
+                  </div>
+              `;
+          });
+      });
+  }
+    
+  document.getElementById('filtro-instituicoes-parceria')?.addEventListener('input', function (e) {
+    const termo = e.target.value.toLowerCase();
+    document.querySelectorAll('.instituicao-parceria-card').forEach(card => {
+        card.style.display = card.textContent.toLowerCase().includes(termo) ? '' : 'none';
+    });
+  });
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const pdfInput = document.getElementById('imagem-destaque');
+    const MAX_SIZE_MB = 2;
+
+    pdfInput.addEventListener('change', function(event) {
+        handleFile(event.target.files[0]);
+    });
+
+    function handleFile(file) {
+        if (!file) return;
+
+        const tiposPermitidos = ['image/png', 'image/jpeg', 'image/webp'];
+
+        if (!tiposPermitidos.includes(file.type)) {
+            pdfInput.value = '';
+            window.alert('Por favor, selecione uma imagem válida (PNG, JPG ou WEBP).')
+            return;
+        }
+
+        const sizeMB = file.size / (1024 * 1024);
+        if (sizeMB > MAX_SIZE_MB) {
+            pdfInput.value = '';
+            window.alert('O arquivo ultrapassa 2MB.')
+            return;
         }
     }
-
-    const tabs = document.querySelectorAll('button[data-bs-toggle="tab"]');
-    tabs.forEach(tab => {
-        tab.addEventListener('shown.bs.tab', event => {
-            window.history.replaceState(null, null, event.target.dataset.bsTarget);
-        });
-    });
-    
-    const isEquipe = @json($isEquipe);
-
-    if (!isEquipe) {
-        document.querySelectorAll('.nav-link').forEach(link => {
-            const text = link.textContent.trim();
-
-            if (text.includes('Minhas ações')) {
-                link.classList.remove('active');
-                if (link.parentElement) link.parentElement.classList.remove('active');
-            }
-
-            if (text.includes('Módulos')) {
-                link.classList.add('active');
-                if (link.parentElement) link.parentElement.classList.add('active');
-            }
-        });
-    }
-});
-
-  document.getElementById('imagens-galeria').addEventListener('change', function(e) {
-    const container = document.getElementById('galeria-alt-container');
-    container.innerHTML = '';
-
-    Array.from(e.target.files).forEach((file, index) => {
-        container.innerHTML += `
-            <div class="mb-2 p-2 border rounded bg-light">
-                <label class="form-label fw-bold text-dark mb-1">Texto Alternativo para "${file.name}"</label>
-                <input type="text" name="textos_alternativos[]" class="form-control" placeholder="Descreva esta imagem para deficientes visuais">
-            </div>
-        `;
-    });
 });
 </script>
 @endsection

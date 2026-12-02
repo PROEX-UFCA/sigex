@@ -12,12 +12,12 @@ use App\Http\Controllers\Web\System\ReportController;
 use App\Http\Controllers\Web\Tools\LogsController;
 use App\Http\Controllers\Web\System\DashboardController;
 use App\Http\Controllers\Web\System\SuportActionController;
+use App\Http\Controllers\Web\Tools\DadosController;
 use App\Http\Controllers\Web\Vitrine\VitrineController;
 use App\Http\Controllers\Web\Vitrine\MatchController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/vitrine');
-
 
 Route::get('login', [LoginController::class, 'index'])->name('login');
 Route::post('login/enviar', [LoginController::class, 'store'])->name('login.store');
@@ -29,7 +29,7 @@ Route::get('login/editar/{token}', [LoginController::class, 'edit'])->name('logi
 Route::get('login/registrar/{token}', [LoginController::class, 'register'])->name('login.register');
 Route::post('login/atualizar/{token}', [LoginController::class, 'update'])->name('login.update');
 
-Route::get('acessar', [LoginController::class, 'firstAccess'])->name('access.index');
+// Route::get('acessar', [LoginController::class, 'firstAccess'])->name('access.index');
 Route::post('acessar', [LoginController::class, 'storeFirstAccess'])->name('access.store');
 
 Route::get('termos_de_uso', function () {
@@ -43,6 +43,7 @@ Route::middleware(['auth'])->group(function () {
     
     Route::get('perfil', [ProfileController::class, 'index'])->name('profile.index');
     Route::post('perfil', [ProfileController::class, 'update'])->name('profile.store');
+    Route::post('perfil/senha', [ProfileController::class, 'updatePassword'])->name('profile.password');
     
     Route::group(['middleware' => ['auth', 'permission:adicionar_e_editar_grupo']], function () {
         Route::get('gupos', [RolesController::class, 'index'])->name('roles.index');
@@ -68,32 +69,32 @@ Route::middleware(['auth'])->group(function () {
         Route::get('usuarios/atividade', [LogsController::class, 'getUserLogs'])->name('logs.user');
     });
     
-    Route::group(['middleware' => ['auth', 'permission:ver_todas_as_ações']], function () {
-        Route::get('acoes', [ActionController::class, 'index'])->name('actions.index');
-        
-        Route::get('acoes/adicionar', [ActionController::class, 'create'])->name('actions.create')->middleware(['auth' => 'permission:adicionar_ação']);
+    Route::get('acoes', [ActionController::class, 'index'])->name('actions.index')->middleware(['auth' => 'permission:ver_todas_as_ações']);
+    
+    Route::get('acoes/adicionar', [ActionController::class, 'create'])->name('actions.create')->middleware(['auth' => 'permission:adicionar_ação']);
 
-        Route::post('acoes/adicionar', [ActionController::class, 'store'])->name('actions.store')->middleware(['auth' => 'permission:adicionar_ação']);
+    Route::post('acoes/adicionar', [ActionController::class, 'store'])->name('actions.store')->middleware(['auth' => 'permission:adicionar_ação']);
 
-        Route::post('acoes/importar', [ActionController::class, 'previewImport'])->name('actions.previewImport')->middleware(['auth' => 'permission:importar_ações']);
+    Route::post('acoes/importar', [ActionController::class, 'previewImport'])->name('actions.previewImport')->middleware(['auth' => 'permission:importar_ações']);
 
-        Route::get('acoes/importar', [ActionController::class, 'previewImport'])->name('actions.import')->middleware(['auth' => 'permission:importar_ações']);
+    Route::get('acoes/importar', [ActionController::class, 'previewImport'])->name('actions.import')->middleware(['auth' => 'permission:importar_ações']);
 
-        Route::post('acoes/importar/salvar', [ActionController::class, 'storeImport'])->name('actions.storeImport')->middleware(['auth' => 'permission:importar_ações']);
-        
-        Route::get('acoes/editar/{uuid}', [ActionController::class, 'edit'])->name('actions.edit')->middleware(['auth' => 'permission:editar_ação']);
+    Route::post('acoes/importar/salvar', [ActionController::class, 'storeImport'])->name('actions.storeImport')->middleware(['auth' => 'permission:importar_ações']);
+    
+    Route::get('acoes/editar/{uuid}', [ActionController::class, 'edit'])->name('actions.edit')->middleware(['auth' => 'permission:editar_ação']);
 
-        Route::post('acoes/atualizar/{uuid}', [ActionController::class, 'update'])->name('actions.update')->middleware(['auth' => 'permission:editar_ação']);
+    Route::post('acoes/atualizar/{uuid}', [ActionController::class, 'update'])->name('actions.update')->middleware(['auth' => 'permission:editar_ação']);
 
-        Route::get('membros/importar', [MembersController::class, 'previewImport'])->middleware(['auth' => 'permission:importar_membros']);
+    Route::get('membros/importar', [MembersController::class, 'previewImport'])->middleware(['auth' => 'permission:importar_membros']);
 
-        Route::post('membros/importar', [MembersController::class, 'previewImport'])->name('membros.previewImport')->middleware(['auth' => 'permission:importar_membros']);
+    Route::post('membros/importar', [MembersController::class, 'previewImport'])->name('membros.previewImport')->middleware(['auth' => 'permission:importar_membros']);
 
-        Route::post('importar/membros/salvar', [MembersController::class, 'storeImport'])->name('membros.storeImport')->middleware(['auth' => 'permission:importar_membros']);
-    });
+    Route::post('importar/membros/salvar', [MembersController::class, 'storeImport'])->name('membros.storeImport')->middleware(['auth' => 'permission:importar_membros']);
         
     Route::group(['middleware' => ['auth', 'permission:ver_suas_ações']], function () {
         Route::get('acoes/minhas', [ActionController::class, 'my'])->name('actions.my');
+        
+        Route::get('acoes/baixar_relatorio_pdf/{uuid}', [ReportController::class, 'getPdfForOne'])->name('actions.getPdfForOne');
 
         Route::get('acoes/relatorio/{uuid}', [ReportController::class, 'report'])->name('actions.report');
 
@@ -124,6 +125,8 @@ Route::middleware(['auth'])->group(function () {
         Route::delete('acoes/galeria/{id_imagem}', [ActionController::class, 'deleteGalleryImage'])->name('actions.deleteGalleryImage')->middleware(['auth' => 'permission:editar_imagens']);    
 
         Route::put('acoes/banner/{uuid}/alt', [ActionController::class, 'updateBannerAlt'])->name('actions.updateBannerAlt')->middleware(['auth' => 'permission:editar_imagens']);
+
+        Route::delete('acoes/banner/{uuid}', [ActionController::class, 'deleteBanner'])->name('actions.deleteBanner')->middleware(['auth', 'permission:editar_imagens']);
     });
 
     Route::get('formularios', [FormController::class, 'index'])->name('forms.index')->middleware(['auth' => 'permission:ver_formulários']);
@@ -166,29 +169,57 @@ Route::middleware(['auth'])->group(function () {
     
     Route::get('/painel', [DashboardController::class, 'index'])->name('dashboard.index')->middleware(['auth' => 'permission:ver_dashboard']);
     
-    Route::get('/modulo/vitrine', [VitrineController::class, 'index'])->name('vitrine.index')->middleware(['auth' => 'permission:gerenciar_vitrine']);
-    Route::post('/modulo/vitrine/aprovar/{uuid}', [VitrineController::class, 'aprovar'])->name('vitrine.aprovar')->middleware(['auth' => 'permission:gerenciar_vitrine']);
+    // Route::group(['middleware' => ['auth', 'permission:editar_acoes_em_massa']], function () {
+    //     Route::get('edicao_em_massa', [SuportActionController::class, 'indexEditLot'])->name('actions.editLot');
+    //     Route::post('edicao_em_massa', [SuportActionController::class, 'storeEditLot'])->name('actions.editLotStore');
+    // });
 
-    Route::group(['middleware' => ['auth', 'permission:editar_acoes_em_massa']], function () {
-        Route::get('edicao_em_massa', [SuportActionController::class, 'indexEditLot'])->name('actions.editLot');
-        Route::post('edicao_em_massa', [SuportActionController::class, 'storeEditLot'])->name('actions.editLotStore');
-    });
-    Route::get('/vitrine/perfil', [ProfileController::class, 'vitrineIndex'])->name('vitrine.profile');
-    Route::put('/vitrine/perfil/atualizar', [ProfileController::class, 'vitrineUpdate'])->name('vitrine.profile.update');
+    Route::get('/gerenciar/dados', [DadosController::class, 'index'])->name('dados.index')->middleware(['auth' => 'permission:sincronizar_dados']);
+    Route::post('/dados/sincronizar', [DadosController::class, 'iniciar'])->name('dados.sincronizar')->middleware(['auth' => 'permission:sincronizar_dados']);
+    Route::get('/sincronizacoes/status', [DadosController::class, 'status'])->name('dados.status');
+
 });
+
+// VITRINE (PÚBLICO)
+Route::prefix('vitrine')->name('vitrine.')->group(function () {
     
-Route::get('/vitrine', [VitrineController::class, 'vitrine'])->name('vitrine.vitrine');
-Route::get('/vitrine/detalhar/{uuid}', [VitrineController::class, 'show'])->name('vitrine.show');
-Route::get('/vitrine/catalogo', [VitrineController::class, 'catalogo'])->name('vitrine.catalogo');
+    Route::controller(VitrineController::class)->group(function () {
+        Route::get('/', 'vitrine')->name('home');
+        Route::get('/detalhar/{uuid}', 'show')->name('show');
+        Route::get('/catalogo', 'catalogo')->name('catalogo');
+        Route::get('/mapa', 'mapa')->name('mapa');
+    });
 
-Route::post('/vitrine/acoes/{id_acao}/interesse', [MatchController::class, 'expressInterest'])
-    ->name('vitrine.match.interest')
-    ->middleware(['auth', 'role:Instituição']);
+});
 
-Route::post('/acoes/match/{id_match}/confirmar', [MatchController::class, 'confirmMatch'])
-    ->name('actions.match.confirm')
-    ->middleware(['auth', 'permission:editar_ação']);
+// VITRINE (AUTENTICADO)
+Route::middleware(['auth'])->group(function () {
+    Route::prefix('vitrine/perfil')->name('vitrine.profile.')->controller(ProfileController::class)->group(function () {
+        Route::get('/', 'vitrineIndex')->name('index'); 
+        Route::put('/atualizar', 'vitrineUpdate')->name('update');
+    });
 
-Route::delete('/acoes/match/{id_match}/encerrar', [MatchController::class, 'endMatch'])
-    ->name('actions.match.end')
-    ->middleware(['auth', 'permission:editar_ação']);
+    Route::prefix('modulo/vitrine')->name('vitrine.')->middleware(['permission:gerenciar_vitrine'])->controller(VitrineController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/aprovar/{uuid}', 'aprovar')->name('aprovar');
+    });
+
+    Route::controller(MatchController::class)->group(function () {
+        
+        Route::post('/vitrine/acoes/{id_acao}/interesse', 'expressInterest')
+            ->name('vitrine.match.interest')
+            ->middleware('role:Instituição');
+
+        Route::post('/acoes/match/{id_match}/confirmar', 'confirmMatch')->name('actions.match.confirm');
+        Route::delete('/acoes/match/{id_match}/encerrar', 'endMatch')->name('actions.match.end');
+        Route::post('/acoes/{id_acao}/propor-parceria/{id_instituicao}', 'proposeMatch')
+            ->name('actions.match.propose')
+            ->middleware(['permission:editar_ação']);
+        Route::post('/vitrine/match/{id_match}/aceitar', 'confirmMatch') //é diferente do confirmar, mesmo usando a mesma função
+            ->name('vitrine.match.accept');
+        
+        Route::middleware(['permission:editar_ação'])->group(function () {
+        });
+        
+    });
+});

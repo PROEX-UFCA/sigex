@@ -124,11 +124,23 @@ class ActionController extends Controller
         return view('pages.actions.my', $this->data);
     }
 
-    public function details($uuid){
+    public function details($uuid)
+    {
+        $action = $this->actionsRepository->getByUuid($uuid);
+        $this->data['action'] = $action;
 
-        $this->data['action'] = $this->actionsRepository->getByUuid($uuid);
         $this->data['coordinators'] = $this->usersRepository->getForCoordinator();
-        $this->data['parametros'] = $this->parametrosRepository->getAllActiveByFunctions(['CATEGORIA_MEMBRO', 'TIPO_MEMBRO', 'STATUS_MEMBROS', 'TIPO_VINCULO'])->groupBy('function');
+        $this->data['parametros'] = $this->parametrosRepository->getAllActiveByFunctions([
+            'CATEGORIA_MEMBRO', 'TIPO_MEMBRO', 'STATUS_MEMBROS', 'TIPO_VINCULO'
+        ])->groupBy('function');
+
+        // Lista todas as instituições externas aprovadas (status = 1)
+        $this->data['instituicoesExternas'] = \App\Models\Instituicao_Externa::where('status', 1)
+            ->orderBy('nome')
+            ->get()
+            ->sortByDesc(function ($inst) use ($action) {
+                return in_array($action->area_tematica, $inst->areas_interesse ?? []) ? 1 : 0;
+            });
 
         return view('pages.actions.details', $this->data);
     }
@@ -190,8 +202,8 @@ class ActionController extends Controller
                 if (empty($row[10])) $errors['data_inicio'] = 'Campo obrigatório';
                 if (empty($row[11])) $errors['data_fim'] = 'Campo obrigatório';
                 if (empty($row[12])) $errors['data_atualizacao'] = 'Campo obrigatório';
-                if (empty($row[13])) $errors['centro_departamento_sigla'] = 'Campo obrigatório';
-                if (empty($row[14])) $errors['tipo_acao'] = 'Campo obrigatório';
+                if (empty($row[13])) $errors['tipo_acao'] = 'Campo obrigatório';
+                if (empty($row[14])) $errors['centro_departamento_sigla'] = 'Campo obrigatório';
                 if (empty($row[15])) $errors['area_tematica'] = 'Campo obrigatório';
                 // if (empty($row[16])) $errors['resumo'] = 'Campo obrigatório';
                 // if (empty($row[17])) $errors['palavras_chave'] = 'Campo obrigatório';
@@ -212,8 +224,8 @@ class ActionController extends Controller
                     'data_inicio' => $row[10] ?? null,
                     'data_fim' => $row[11] ?? null,
                     'data_atualizacao' => $row[12] ?? null,
-                    'centro_departamento_sigla' => $row[13] ?? null,
-                    'tipo_acao' => $row[14] ?? null,
+                    'tipo_acao' => $row[13] ?? null,
+                    'centro_departamento_sigla' => $row[14] ?? null,
                     'area_tematica' => $row[15] ?? null,
                     'resumo' => $row[16] ?? null,
                     'palavras_chave' => $row[17] ?? null,
@@ -270,8 +282,8 @@ class ActionController extends Controller
                         if (empty($allProjects[$index]['data_inicio'])) $errors['data_inicio'] = 'Campo obrigatório';
                         if (empty($allProjects[$index]['data_fim'])) $errors['data_fim'] = 'Campo obrigatório';
                         if (empty($allProjects[$index]['data_atualizacao'])) $errors['data_atualizacao'] = 'Campo obrigatório';
-                        if (empty($allProjects[$index]['centro_departamento_sigla'])) $errors['centro_departamento_sigla'] = 'Campo obrigatório';
                         if (empty($allProjects[$index]['tipo_acao'])) $errors['tipo_acao'] = 'Campo obrigatório';
+                        if (empty($allProjects[$index]['centro_departamento_sigla'])) $errors['centro_departamento_sigla'] = 'Campo obrigatório';
                         if (empty($allProjects[$index]['area_tematica'])) $errors['area_tematica'] = 'Campo obrigatório';
                         // if (empty($allProjects[$index]['resumo'])) $errors['resumo'] = 'Campo obrigatório';
                         // if (empty($allProjects[$index]['palavras_chave'])) $errors['palavras_chave'] = 'Campo obrigatório';
@@ -353,8 +365,8 @@ class ActionController extends Controller
                     if (empty($allProjects[$index]['data_inicio'])) $errors['data_inicio'] = 'Campo obrigatório';
                     if (empty($allProjects[$index]['data_fim'])) $errors['data_fim'] = 'Campo obrigatório';
                     if (empty($allProjects[$index]['data_atualizacao'])) $errors['data_atualizacao'] = 'Campo obrigatório';
-                    if (empty($allProjects[$index]['centro_departamento_sigla'])) $errors['centro_departamento_sigla'] = 'Campo obrigatório';
                     if (empty($allProjects[$index]['tipo_acao'])) $errors['tipo_acao'] = 'Campo obrigatório';
+                    if (empty($allProjects[$index]['centro_departamento_sigla'])) $errors['centro_departamento_sigla'] = 'Campo obrigatório';
                     if (empty($allProjects[$index]['area_tematica'])) $errors['area_tematica'] = 'Campo obrigatório';
                     // if (empty($allProjects[$index]['resumo'])) $errors['resumo'] = 'Campo obrigatório';
                     // if (empty($allProjects[$index]['palavras_chave'])) $errors['palavras_chave'] = 'Campo obrigatório';
@@ -438,8 +450,8 @@ class ActionController extends Controller
                     'data_inicio' => $linha['data_inicio'] ?? null,
                     'data_fim' => $linha['data_fim'] ?? null,
                     'data_atualizacao' => $linha['data_atualizacao'] ?? null,
-                    'centro_departamento_sigla' => $centroDepartamento ? $centroDepartamento->value : null,
                     'tipo_acao' => $tipoAcao ? $tipoAcao->value : null,
+                    'centro_departamento_sigla' => $centroDepartamento ? $centroDepartamento->value : null,
                     'area_tematica' => $areaTematica ? $areaTematica->value : null,
                     'resumo' => $linha['resumo'] ?? null,
                     'palavras_chave' => $linha['palavras_chave'] ?? null,
@@ -542,6 +554,40 @@ class ActionController extends Controller
 
         } catch (\Throwable $th) {
             return redirect()->to(url()->previous() . '#imagem-destaque-pane')->with('error', 'Erro ao tentar adicionar capa, tente novamente mais tarde.');
+        }
+    }
+
+    public function deleteBanner($uuid)
+    {
+        try {
+            $action = $this->actionsRepository->getByUuid($uuid);
+
+            $userId = (string) auth()->user()->uuid;
+            $isCoordinator = $action->equipe->contains(function ($membro) use ($userId) {
+                $isSameUser = trim((string) $membro->id_usuario) === $userId;
+                $categoria = trim(strtoupper($membro->categoria_membro));
+                return $isSameUser && in_array($categoria, ['COORDENADOR(A)', 'COORDENADOR(A) ADJUNTO(A)']);
+            });
+
+            if (!auth()->user()->can('editar_imagens') || !$isCoordinator) {
+                return redirect()->to(url()->previous() . '#imagem-destaque-pane')
+                    ->with('error', 'Você não tem permissão para remover a capa desta ação.');
+            }
+
+            if ($action->img && Storage::disk('public')->exists($action->img)) {
+                Storage::disk('public')->delete($action->img);
+            }
+
+            $action->img = null;
+            $action->alt_capa = null;
+            $action->save();
+
+            return redirect()->to(url()->previous() . '#imagem-destaque-pane')
+                ->with('success', 'Capa removida com sucesso!');
+        } catch (\Throwable $th) {
+            \Log::error($th->getMessage());
+            return redirect()->to(url()->previous() . '#imagem-destaque-pane')
+                ->with('error', 'Erro ao tentar remover a capa, tente novamente mais tarde.');
         }
     }
 

@@ -22,12 +22,14 @@
   <link href="{{ asset('assets/css/demo.min.css?1684106062') }}" rel="stylesheet" />
   <link href="{{ asset('assets/css/tabler-icons.min.css') }}" rel="stylesheet" />
   <link rel="shortcut icon" href="{{asset('assets/img/illustrations/favicon.png')}}" type="image/x-icon">
+  <link href="{{ asset('assets/css/custom.css') }}" rel="stylesheet" />
+  @yield('styles')
 
   <style>
     @import url('https://rsms.me/inter/inter.css');
 
     :root {
-      --tblr-font-sans-serif: 'Inter Var', -apple-system, BlinkMacSystemFont, San Francisco, Segoe UI, Roboto, Helvetica Neue, sans-serif;
+      --tblr-font-sans-serif: 'Alegreya', 'Inter Var', -apple-system, BlinkMacSystemFont, San Francisco, Segoe UI, Roboto, Helvetica Neue, sans-serif;
     }
 
     body {
@@ -37,7 +39,7 @@
 </head>
 
 <body class="row m-0 p-0 vh-100">
-  <div class="d-none d-lg-flex col-6 flex-wrap justify-content-center align-content-center bg-gradient" style="background: #532B1D">
+  <div class="d-none d-lg-flex col-6 flex-wrap justify-content-center align-content-center" style="background: #532B1D">
     <img src="{{ asset('assets/img/illustrations/logo_proex_top.png') }}" class="w-50" alt="" style="filter: brightness(0) invert(1);">
   </div>
   <div class="col-12 col-lg-6 bg-white">
