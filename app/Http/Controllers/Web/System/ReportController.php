@@ -875,6 +875,41 @@ class ReportController extends Controller
         }
     }
 
+    public function editSubmission($uuid) {
+        $this->data['submission'] = Submissao::findOrFail($uuid);
+
+        return view('pages.report.submission', $this->data);
+    }
+
+    public function editSubmissionPost(Request $request, $uuid){
+        try {
+            $userSub = User::where('uuid', $request->new_user)->first();
+
+            if($userSub){
+                $submission = Submissao::findOrFail($uuid);
+                $submission->id_usuario = $request->new_user;
+                $submission->save();
+        
+                $url = route('actions.report', $uuid);
+                Mail::to($userSub->email)->queue(new ReportCreatedMail([
+                    'nome' => $userSub->name,
+                    'titulo_relatorio' => $submission->relatorio->titulo,
+                    'nome_acao' => $submission->acao->titulo,
+                    'data_inicio' => date('d/m/Y H:i:s', strtotime($submission->relatorio->data_inicio)),
+                    'prazo' => date('d/m/Y H:i:s', strtotime($submission->relatorio->prazo)),
+                    'url' => $url,
+                ]));
+
+                return redirect()->back()->with('success', 'Troca feita com sucesso.');
+            }
+            else{
+                return redirect()->back()->with('error', 'Usuário não encontrado.');
+            }
+        } catch (\Throwable $th) {
+            return redirect()->back()->with('error', $th->getMessage());
+        }
+    }
+
     /**
      * Função auxiliar para validar campos obrigatórios no Backend antes de finalizar
      */
