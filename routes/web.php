@@ -150,6 +150,8 @@ Route::middleware(['auth'])->group(function () {
     Route::post('relatorios/atualizar/{uuid}', [ReportController::class, 'update'])->name('report.update')->middleware(['auth' => 'permission:editar_relatórios']);
     Route::get('relatorios/editar/{uuid}', [ReportController::class, 'edit'])->name('report.edit')->middleware(['auth' => 'permission:editar_relatórios']);
     Route::post('relatorios/editar/{uuid}', [ReportController::class, 'edit'])->name('report.edit_post')->middleware(['auth' => 'permission:editar_relatórios']);
+    Route::get('relatorios/editar/submissao/{uuid}', [ReportController::class, 'editSubmission'])->name('report.edit_submission')->middleware(['auth' => 'permission:editar_relatórios']);
+    Route::post('relatorios/editar/submissao/user/{uuid}', [ReportController::class, 'editSubmissionPost'])->name('report.edit_submission_post')->middleware(['auth' => 'permission:editar_relatórios']);
     Route::post('relatorios/addSubmissions/{uuid}', [ReportController::class, 'addSubmissions'])->name('report.addSubmissions')->middleware(['auth' => 'permission:editar_relatórios']);
     Route::delete('submissao/deletar/{uuid}', [ReportController::class, 'delete_submission'])->name('submissao.delete')->middleware(['auth' => 'permission:editar_relatórios']);
     Route::post('respostas/auto-save', [ReportController::class, 'autoSave'])->name('respostas.autosave')->middleware(['auth' => 'permission:responder_relatórios']);
