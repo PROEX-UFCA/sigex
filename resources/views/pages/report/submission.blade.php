@@ -15,8 +15,8 @@
             <button class="btn btn-teal rounded-2 px-2 btn-sm" data-bs-toggle="offcanvas"
                 data-bs-target="#modal-edit-submission" aria-controls="offcanvasExample">Trocar responsável ou reenviar
                 email</button>
-            <x-modal.offcanvas route="{{ route('report.edit_submission_post', $submission->id) }}" id="modal-edit-submission" class="offcanvas-end"
-                title="Trocar responsável ou reenviar email">
+            <x-modal.offcanvas route="{{ route('report.edit_submission_post', $submission->id) }}"
+                id="modal-edit-submission" class="offcanvas-end" title="Trocar responsável ou reenviar email">
                 <x-slot:content>
                     <div class="alert">
                         Para reenviar o e-mail, escolha um novo membro ou mantenha o atual.
@@ -24,7 +24,10 @@
                     <x-form-elements.select.select title="Selecione um membro" id="new_user" name="new_user">
                         <x-slot:options>
                             @foreach ($submission->acao->equipe as $item)
-                            <option value="{{$item->id_usuario}}" {{ $item->id_usuario == $submission->id_usuario ? 'selected' : '' }}>{{$item->user->name}}</option>
+                            @if ($item->user)
+                            <option value="{{$item->id_usuario}}" {{ $item->id_usuario == $submission->id_usuario ?
+                                'selected' : '' }}>{{$item->user->name}}</option>
+                            @endif
                             @endforeach
                         </x-slot:options>
                     </x-form-elements.select.select>
@@ -100,13 +103,13 @@
             <tbody>
                 @foreach ($submission->acao->equipe as $item)
                 <tr class="{{$item->id_usuario == $submission->id_usuario ? 'bg-warning-lt' : ''}}">
-                    <td>{{ $item->user->name }}</td>
-                    <td>{{ $item->user->email }}</td>
-                    <td>{{ $item->categoria_membro }}</td>
-                    <td>{{ $item->tipo_membro }}</td>
-                    <td>{{ $item->status }}</td>
-                    <td>{{ date('d/m/Y' ,strtotime($item->data_inicio)) }}</td>
-                    <td>{{ date('d/m/Y' ,strtotime($item->data_fim)) }}</td>
+                    <td>{{ $item->user->name ?? '-' }}</td>
+                    <td>{{ $item->user->email ?? '-'}}</td>
+                    <td>{{ $item->categoria_membro ?? '-' }}</td>
+                    <td>{{ $item->tipo_membro ?? '-' }}</td>
+                    <td>{{ $item->status ?? '-' }}</td>
+                    <td>{{ $item->data_inicio ? date('d/m/Y' ,strtotime($item->data_inicio)) : '-' }}</td>
+                    <td>{{ $item->data_fim ? date('d/m/Y' ,strtotime($item->data_fim)) : '-' }}</td>
                 </tr>
                 @endforeach
             </tbody>

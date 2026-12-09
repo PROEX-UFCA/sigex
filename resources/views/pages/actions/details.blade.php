@@ -471,17 +471,17 @@
                       <tbody>
                         @foreach ($action->equipe as $item)
                         <tr>
-                          <td>{{ $item->user->name }}</td>
-                          <td>{{ $item->user->email }}</td>
+                          <td>{{ $item->user->name ?? '-' }}</td>
+                          <td>{{ $item->user->email ?? '-'}}</td>
                           <td>{{ $item->user->phone ?? '-' }}</td>
                           <td>{{ $item->user->matricula_siape ?? '-' }}</td>
                           <td>{{ $item->user->centro_departamento ?? '-' }}</td>
-                          <td>{{ $item->categoria_membro }}</td>
-                          <td>{{ $item->id_pessoa }}</td>
-                          <td>{{ $item->tipo_membro }}</td>
-                          <td>{{ $item->status }}</td>
-                          <td>{{ $item->data_inicio }}</td>
-                          <td>{{ $item->data_fim }}</td>
+                          <td>{{ $item->categoria_membro ?? '-' }}</td>
+                          <td>{{ $item->id_pessoa ?? '-' }}</td>
+                          <td>{{ $item->tipo_membro ?? '-' }}</td>
+                          <td>{{ $item->status ?? '-' }}</td>
+                          <td>{{ $item->data_inicio ?? '-' }}</td>
+                          <td>{{ $item->data_fim ?? '-' }}</td>
                         </tr>
                         @endforeach
                       </tbody>
