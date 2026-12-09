@@ -159,17 +159,19 @@ class UsersController extends Controller
 
             $request->validate([
                 'role' => 'required|string|exists:roles,name',
-                'is_admin' => 'required|in:1,0'
+                'is_admin' => 'required|in:1,0',
+                'email' => ['sometimes', 'required', 'email', 'unique:users,email'],
             ]);
             
             $user->is_admin = $request->is_admin;
+             if ($request->filled('email')) {
+                $user->email = $request->email;
+            }
             $user->save();
 
-            if ($user->hasRole($request->role)) {
-                return redirect()->back()->with('warning', 'O usuário já pertence a este grupo de permissões. Nenhuma alteração foi feita.');
+            if (!$user->hasRole($request->role)) {
+                $this->rolesRepository->update($user, $request->role);
             }
-
-            $this->rolesRepository->update($user, $request->role);
 
             return redirect()->back()->with('success', 'Grupo de permissões atualizado com sucesso!');
         } catch (\Throwable $th) {

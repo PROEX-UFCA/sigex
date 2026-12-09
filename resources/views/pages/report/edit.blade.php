@@ -79,7 +79,8 @@
                         @endforeach
                         <th>Progresso do relatório</th>
                         <th>Progresso da avaliação</th>
-                        <th width="5%" class="text-center">Ações</th>
+                        <th width="5%" class="text-center"></th>
+                        <th width="5%" class="text-center"></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -132,6 +133,9 @@
                                     <i class="ti ti-trash"></i>
                                 </button>
                             </form>
+                        </td>
+                        <td class="text-center">
+                            <a href="{{route('report.edit_submission', $item->id)}}" class="btn btn-sm btn-secondary"><i class="ti ti-edit"></i></a>
                         </td>
                     </tr>
                     @empty
