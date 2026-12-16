@@ -292,14 +292,28 @@ function adicionarLinhaTabela(perguntaPaiId) {
     const inputs = novaLinha.querySelectorAll('input, select, textarea');
 
     inputs.forEach(input => {
-        input.setAttribute('data-indice', novoIndice);
+    input.setAttribute('data-indice', novoIndice);
 
-        if (input.type === 'checkbox' || input.type === 'radio') {
-            input.checked = false;
-        } else {
-            input.value = '';
+    if (input.type === 'checkbox' || input.type === 'radio') {
+        input.checked = false;
+
+        // id e label "for" únicos por linha (vale para radio e checkbox)
+        const idAntigo = input.id;
+        if (idAntigo) {
+            const idNovo = idAntigo.replace(/_\d+$/, '_' + novoIndice);
+            const label = novaLinha.querySelector(`label[for="${idAntigo}"]`);
+            input.id = idNovo;
+            if (label) label.setAttribute('for', idNovo);
         }
-    });
+
+        // name único por linha só para radio: respostas[col][0] -> respostas[col][novoIndice]
+        if (input.type === 'radio') {
+            input.name = input.name.replace(/\]\[\d+\]$/, '][' + novoIndice + ']');
+        }
+    } else {
+        input.value = '';
+    }
+});
 
     // CORREÇÃO DAS LOCALIZAÇÕES
     novaLinha.querySelectorAll('.location-wrapper').forEach(wrapper => {
