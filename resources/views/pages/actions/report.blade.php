@@ -423,7 +423,7 @@
                                 @foreach($coluna->opcoes as $op)
                                 <div class="form-check mb-1">
                                   <input class="form-check-input form-salvar-estado" type="radio"
-                                    name="respostas[{{ $coluna->id }}]" data-indice="{{ $indice }}"
+                                    name="respostas[{{ $coluna->id }}][{{ $indice }}]" data-indice="{{ $indice }}"
                                     id="op_{{ $op->id }}_{{ $indice }}" value="{{ $op->valor }}" {{ $coluna->obrigatoria
                                   ? 'required' : '' }} {{ $valorSalvoCol == $op->valor ? 'checked' : '' }} {{
                                   $bloqueadoCol ? 'disabled' : '' }}>
